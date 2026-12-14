@@ -9,7 +9,7 @@ import {
 import { stavOtevreni, stavSlovy } from './hours.js';
 import { nactiPodniky, datumDat } from './places.js';
 import { t, aktualniJazyk, nastavJazyk, vychoziJazyk } from './i18n.js';
-import { zapniKompas } from './compass.js';
+import { zapniKompas, hlaseni } from './compass.js';
 
 const KLIC_FILTRU = 'pivni-kompas:filtry';
 const VYCHOZI_FILTRY = {
@@ -42,6 +42,7 @@ const s = {
   chybaPolohy: null,
   kurz: null,
   kompas: 'ceka',
+  pohyb: null, // { kurz, kdy }: směr chůze z GPS, náhrada za kompas
   podniky: [],
   nacteno: null, // { odkud, polomer, restaurace }
   nacitam: false,
@@ -172,6 +173,14 @@ async function nacti() {
 /* ---------- poloha a kompas ---------- */
 
 let sledovani = null;
+const RYCHLOST_CHUZE = 0.7; // m/s, pomalejší pohyb GPS od stání nerozezná
+const POHYB_PLATI = 20000; // ms, po téhle době se směr chůze zahodí
+
+// Směr chůze, když kompas nic nehlásí.
+function kurzZPohybu() {
+  if (s.kurz !== null || !s.pohyb) return null;
+  return Date.now() - s.pohyb.kdy < POHYB_PLATI ? s.pohyb.kurz : null;
+}
 
 function sledujPolohu() {
   if (!('geolocation' in navigator)) {
@@ -182,7 +191,14 @@ function sledujPolohu() {
   if (sledovani !== null) navigator.geolocation.clearWatch(sledovani);
   s.chybaPolohy = null;
   sledovani = navigator.geolocation.watchPosition(
-    (p) => novaPoloha({ lat: p.coords.latitude, lon: p.coords.longitude }, p.coords.accuracy),
+    (p) => {
+      const c = p.coords;
+      // Směr chůze dává GPS jen za pohybu. Stojícímu telefonu se nevěří.
+      if (typeof c.heading === 'number' && !Number.isNaN(c.heading) && c.speed >= RYCHLOST_CHUZE) {
+        s.pohyb = { kurz: c.heading, kdy: Date.now() };
+      }
+      novaPoloha({ lat: c.latitude, lon: c.longitude }, c.accuracy);
+    },
     (e) => {
       // Výpadek signálu po cestě nevadí, šipka počítá s poslední známou polohou.
       if (e.code === e.PERMISSION_DENIED) s.chybaPolohy = 'zamitnuto';
@@ -384,7 +400,10 @@ function vykresli() {
   $('btn-dalsi').disabled = i === n - 1;
 
   const poznamky = [];
-  if (s.kurz === null) poznamky.push(t(s.kompas === 'zamitnuto' ? 'kompasZamitnut' : 'kompasMlci'));
+  if (s.kurz === null) {
+    if (kurzZPohybu() !== null) poznamky.push(t('kompasZChuze'));
+    else poznamky.push(t(s.kompas === 'zamitnuto' ? 'kompasZamitnut' : 'kompasMlci'));
+  }
   if (s.presnost > 100) poznamky.push(t('presnost', formatVzdalenosti(s.presnost)));
   $('poznamka').hidden = poznamky.length === 0;
   $('poznamka').textContent = poznamky.join(' ');
@@ -401,7 +420,8 @@ let posledniSmer = '';
 
 function krok() {
   const p = cil();
-  const kurz = s.kurz ?? 0;
+  const zPohybu = kurzZPohybu();
+  const kurz = s.kurz ?? zPohybu ?? 0;
   const kam = p && s.poloha ? azimut(s.poloha, p) : kurz;
   const tlumeni = klidnyPohyb.matches ? 1 : 0.18;
 
@@ -416,7 +436,7 @@ function krok() {
     const rozdil = rozdilUhlu(kam, kurz);
     if (p.m < NA_MISTE) {
       smer = t('naMiste');
-    } else if (s.kurz === null) {
+    } else if (s.kurz === null && zPohybu === null) {
       smer = svetovaStrana(kam);
     } else {
       smer = smerSlovy(rozdil);
@@ -488,8 +508,30 @@ function otevriSeznam() {
   $('dlg-seznam').showModal();
 }
 
+/* ---------- co hlásí telefon ---------- */
+
+const stupne = (x) => (typeof x === 'number' && !Number.isNaN(x) ? `${Math.round(x)}°` : t('diagNic'));
+
+function vypisDiagnostiku() {
+  if (!s.spusteno) {
+    $('diag').textContent = t('diagNespusteno');
+    return;
+  }
+  const absolutni = hlaseni.absolutni === null ? t('diagNic') : t(hlaseni.absolutni ? 'diagAno' : 'diagNe');
+  $('diag').textContent = [
+    t('diagKompas', t('diagStav')[s.kompas] ?? s.kompas, hlaseni.sKurzem, hlaseni.bezKurzu, stupne(hlaseni.kurz)),
+    t('diagCidlo', hlaseni.udalost || t('diagNic'), absolutni, stupne(hlaseni.alfa), stupne(hlaseni.beta), stupne(hlaseni.gama)),
+    t('diagPoloha', s.presnost === null ? t('diagNic') : formatVzdalenosti(s.presnost), stupne(s.pohyb?.kurz)),
+  ].join(' ');
+}
+
+setInterval(() => {
+  if ($('dlg-o-appce').open) vypisDiagnostiku();
+}, 1000);
+
 async function otevriOAppce() {
   $('dlg-o-appce').showModal();
+  vypisDiagnostiku();
   const datum = await datumDat();
   if (!datum) return;
   const [rok, mesic, den] = datum.split('-').map(Number);

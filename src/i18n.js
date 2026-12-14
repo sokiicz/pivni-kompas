@@ -104,8 +104,20 @@ const TEXTY = {
     otevira: (cas) => `zavřeno, otevírá v ${cas}`,
     oteviraZitra: (cas) => `zavřeno, otevírá zítra v ${cas}`,
 
-    kompasZamitnut: 'Kompas není povolený, na tácku je sever nahoře.',
-    kompasMlci: 'Telefon nehlásí kompas, na tácku je sever nahoře.',
+    kompasZamitnut: 'Kompas není povolený. Na tácku je sever nahoře, při chůzi vezmu směr z pohybu.',
+    kompasMlci: 'Telefon nehlásí kompas. Na tácku je sever nahoře, při chůzi vezmu směr z pohybu.',
+    kompasZChuze: 'Telefon nehlásí kompas, směr beru z chůze. Když zastavíš, přestane platit.',
+    diagNadpis: 'Co hlásí telefon',
+    diagNespusteno: 'Nejdřív ťukni na Ukázat směr.',
+    diagNic: 'nic',
+    diagAno: 'ano',
+    diagNe: 'ne',
+    diagStav: { ceka: 'čeká na povolení', ok: 'zapnutý', zamitnuto: 'nepovolený', chybi: 'prohlížeč ho nenabízí' },
+    diagKompas: (stav, sKurzem, bez, kurz) =>
+      `Kompas: ${stav}. Zpráv s kurzem ${sKurzem}, bez kurzu ${bez}, poslední kurz ${kurz}.`,
+    diagCidlo: (udalost, absolutni, alfa, beta, gama) =>
+      `Čidlo: ${udalost}, absolutní ${absolutni}, alfa ${alfa}, beta ${beta}, gama ${gama}.`,
+    diagPoloha: (presnost, kurz) => `Poloha: přesnost ${presnost}, směr chůze ${kurz}.`,
     presnost: (m) => `Poloha je teď přesná jen na ${m}.`,
 
     hledamPolohu: 'Zjišťuju, kde stojíš. Povol poloze přístup, když se telefon zeptá.',
@@ -219,8 +231,20 @@ const TEXTY = {
     otevira: (cas) => `closed, opens at ${cas}`,
     oteviraZitra: (cas) => `closed, opens tomorrow at ${cas}`,
 
-    kompasZamitnut: 'Compass access is off, so north is at the top of the dial.',
-    kompasMlci: 'This device reports no compass, so north is at the top of the dial.',
+    kompasZamitnut: "Compass access is off. North is at the top of the dial; while you walk I'll take the direction from your movement.",
+    kompasMlci: "This device reports no compass. North is at the top of the dial; while you walk I'll take the direction from your movement.",
+    kompasZChuze: 'This device reports no compass, so the direction comes from your walking. It stops being valid when you stand still.',
+    diagNadpis: 'What the phone reports',
+    diagNespusteno: 'Tap Show the way first.',
+    diagNic: 'none',
+    diagAno: 'yes',
+    diagNe: 'no',
+    diagStav: { ceka: 'waiting for permission', ok: 'on', zamitnuto: 'not allowed', chybi: 'not offered by the browser' },
+    diagKompas: (stav, sKurzem, bez, kurz) =>
+      `Compass: ${stav}. Messages with a heading ${sKurzem}, without ${bez}, last heading ${kurz}.`,
+    diagCidlo: (udalost, absolutni, alfa, beta, gama) =>
+      `Sensor: ${udalost}, absolute ${absolutni}, alpha ${alfa}, beta ${beta}, gamma ${gama}.`,
+    diagPoloha: (presnost, kurz) => `Location: accuracy ${presnost}, walking direction ${kurz}.`,
     presnost: (m) => `Your location is only accurate to ${m} right now.`,
 
     hledamPolohu: 'Finding where you are. Allow location access when your phone asks.',

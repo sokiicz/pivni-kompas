@@ -43,6 +43,19 @@ export function kurzZNatoceni(alfa, beta, gama, otoceni = 0) {
   return (Math.atan2(vychod, sever) / RAD + 360) % 360;
 }
 
+// Co telefon o kompasu hlásí. Čte to výpis v lístku O appce, aby šlo
+// poznat, proč šipka nereaguje, i bez ladicích nástrojů.
+export const hlaseni = {
+  sKurzem: 0, // zprávy, ze kterých šel určit kurz
+  bezKurzu: 0, // zprávy bez světových stran (relativní natočení nebo prázdné)
+  udalost: '',
+  absolutni: null,
+  alfa: null,
+  beta: null,
+  gama: null,
+  kurz: null,
+};
+
 function otoceniDispleje() {
   const uhel = screen.orientation?.angle ?? window.orientation ?? 0;
   return Number(uhel) || 0;
@@ -72,13 +85,32 @@ export async function zapniKompas(naKurz) {
     } else if (e.absolute && e.alpha !== null && e.alpha !== undefined) {
       kurz = kurzZNatoceni(e.alpha, e.beta, e.gamma, otoceniDispleje()); // Android
     }
-    if (kurz === null || Number.isNaN(kurz)) return;
-    naKurz(((kurz % 360) + 360) % 360);
+    const maKurz = kurz !== null && !Number.isNaN(kurz);
+    // Do výpisu jde poslední zpráva s kurzem. Zprávy bez kurzu jen do té doby,
+    // než nějaká s kurzem přijde, jinak by ji relativní natočení přepisovalo.
+    if (maKurz || hlaseni.sKurzem === 0) {
+      hlaseni.udalost = e.type;
+      hlaseni.absolutni = typeof e.absolute === 'boolean' ? e.absolute : null;
+      hlaseni.alfa = e.alpha ?? null;
+      hlaseni.beta = e.beta ?? null;
+      hlaseni.gama = e.gamma ?? null;
+    }
+    if (!maKurz) {
+      hlaseni.bezKurzu++;
+      return;
+    }
+    kurz = ((kurz % 360) + 360) % 360;
+    hlaseni.sKurzem++;
+    hlaseni.kurz = kurz;
+    naKurz(kurz);
   };
 
-  const udalost = 'ondeviceorientationabsolute' in window
-    ? 'deviceorientationabsolute'
-    : 'deviceorientation';
-  window.addEventListener(udalost, zpracuj);
+  // Chrome na Androidu posílá světové strany v samostatné události. Obyčejná
+  // událost nese kurz na iPhonu a v prohlížečích, které ji značí jako absolutní;
+  // relativní natočení se jen počítá do výpisu.
+  if ('ondeviceorientationabsolute' in window) {
+    window.addEventListener('deviceorientationabsolute', zpracuj);
+  }
+  window.addEventListener('deviceorientation', zpracuj);
   return 'ok';
 }
