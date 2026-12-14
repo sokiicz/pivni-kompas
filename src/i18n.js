@@ -106,7 +106,7 @@ const TEXTY = {
 
     kompasZamitnut: 'Kompas není povolený. Na tácku je sever nahoře, při chůzi vezmu směr z pohybu.',
     kompasMlci: 'Telefon nehlásí kompas. Na tácku je sever nahoře, při chůzi vezmu směr z pohybu.',
-    kompasZChuze: 'Telefon nehlásí kompas, směr beru z chůze. Když zastavíš, přestane platit.',
+    kompasZChuze: 'Telefon nehlásí kompas, směr beru z chůze. Drž telefon před sebou ve směru chůze. Po chvíli ve stoje přestane platit.',
     diagNadpis: 'Co hlásí telefon',
     diagNespusteno: 'Nejdřív ťukni na Ukázat směr.',
     diagNic: 'nic',
@@ -233,7 +233,7 @@ const TEXTY = {
 
     kompasZamitnut: "Compass access is off. North is at the top of the dial; while you walk I'll take the direction from your movement.",
     kompasMlci: "This device reports no compass. North is at the top of the dial; while you walk I'll take the direction from your movement.",
-    kompasZChuze: 'This device reports no compass, so the direction comes from your walking. It stops being valid when you stand still.',
+    kompasZChuze: 'This device reports no compass, so the direction comes from your walking. Hold the phone in front of you, pointing the way you walk. It stops applying a little while after you stand still.',
     diagNadpis: 'What the phone reports',
     diagNespusteno: 'Tap Show the way first.',
     diagNic: 'none',

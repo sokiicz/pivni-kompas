@@ -40,6 +40,7 @@ const s = {
   poloha: null,
   presnost: null,
   chybaPolohy: null,
+  spustenoKdy: 0,
   kurz: null,
   kompas: 'ceka',
   pohyb: null, // { kurz, kdy }: směr chůze z GPS, náhrada za kompas
@@ -177,9 +178,12 @@ const RYCHLOST_CHUZE = 0.7; // m/s, pomalejší pohyb GPS od stání nerozezná
 const POHYB_PLATI = 20000; // ms, po téhle době se směr chůze zahodí
 
 // Směr chůze, když kompas nic nehlásí.
+function cerstvyPohyb() {
+  return s.pohyb && Date.now() - s.pohyb.kdy < POHYB_PLATI ? s.pohyb.kurz : null;
+}
+
 function kurzZPohybu() {
-  if (s.kurz !== null || !s.pohyb) return null;
-  return Date.now() - s.pohyb.kdy < POHYB_PLATI ? s.pohyb.kurz : null;
+  return s.kurz === null ? cerstvyPohyb() : null;
 }
 
 function sledujPolohu() {
@@ -236,6 +240,7 @@ function demo() {
 function spust() {
   if (s.spusteno) return;
   s.spusteno = true;
+  s.spustenoKdy = Date.now();
   vykresli();
   requestAnimationFrame(krok);
 
@@ -399,14 +404,24 @@ function vykresli() {
   $('btn-predchozi').disabled = i === 0;
   $('btn-dalsi').disabled = i === n - 1;
 
+  vykresliPoznamku();
+}
+
+const KOMPAS_CEKA = 3000; // ms po startu, než se řekne, že kompas mlčí
+
+// Poznámka pod šipkou říká, odkud je směr. Obnovuje se i sama každou vteřinu,
+// protože směr z chůze vyprší i bez nové polohy.
+function vykresliPoznamku() {
   const poznamky = [];
   if (s.kurz === null) {
     if (kurzZPohybu() !== null) poznamky.push(t('kompasZChuze'));
-    else poznamky.push(t(s.kompas === 'zamitnuto' ? 'kompasZamitnut' : 'kompasMlci'));
+    else if (s.kompas === 'zamitnuto') poznamky.push(t('kompasZamitnut'));
+    else if (Date.now() - s.spustenoKdy > KOMPAS_CEKA) poznamky.push(t('kompasMlci'));
   }
   if (s.presnost > 100) poznamky.push(t('presnost', formatVzdalenosti(s.presnost)));
+  const text = poznamky.join(' ');
+  if ($('poznamka').textContent !== text) $('poznamka').textContent = text;
   $('poznamka').hidden = poznamky.length === 0;
-  $('poznamka').textContent = poznamky.join(' ');
 }
 
 /* ---------- šipka ---------- */
@@ -521,11 +536,13 @@ function vypisDiagnostiku() {
   $('diag').textContent = [
     t('diagKompas', t('diagStav')[s.kompas] ?? s.kompas, hlaseni.sKurzem, hlaseni.bezKurzu, stupne(hlaseni.kurz)),
     t('diagCidlo', hlaseni.udalost || t('diagNic'), absolutni, stupne(hlaseni.alfa), stupne(hlaseni.beta), stupne(hlaseni.gama)),
-    t('diagPoloha', s.presnost === null ? t('diagNic') : formatVzdalenosti(s.presnost), stupne(s.pohyb?.kurz)),
+    t('diagPoloha', s.presnost === null ? t('diagNic') : formatVzdalenosti(s.presnost), stupne(cerstvyPohyb())),
   ].join(' ');
 }
 
 setInterval(() => {
+  if (!s.spusteno) return;
+  vykresliPoznamku();
   if ($('dlg-o-appce').open) vypisDiagnostiku();
 }, 1000);
 
