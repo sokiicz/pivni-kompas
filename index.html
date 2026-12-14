@@ -2,6 +2,7 @@
 <html lang="cs">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems; img-src 'self' data:; base-uri 'self'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pivní kompas: šipka k nejbližší hospodě</title>
   <meta name="description" content="Kompas do mobilu, který místo severu ukazuje k nejbližší hospodě. Vzdálenost, otevírací doba a filtry. Zdarma a bez registrace.">
@@ -87,7 +88,7 @@
       <h2 class="otazka" data-t="otazka">Kde je nejbližší pivo?</h2>
       <p class="uvod" data-t="uvod">Šipka ukáže směr a vzdálenost k nejbližší hospodě. Potřebuje k tomu polohu a kompas telefonu.</p>
       <button type="button" class="tlacitko hlavni velke" id="btn-start" data-t="start">Ukázat směr</button>
-      <p class="drobne" data-t="startPozn">V Česku poloha telefon neopouští. Podrobnosti jsou nahoře v O appce.</p>
+      <p class="drobne" data-t="startPozn">V Česku přesná poloha telefon neopouští. Podrobnosti jsou nahoře v O appce.</p>
       <noscript><p class="drobne">Kompas potřebuje zapnutý JavaScript. The compass needs JavaScript.</p></noscript>
     </section>
 
@@ -168,14 +169,16 @@
       <p data-t="oUvod">Pivní kompas ukazuje směr k nejbližší hospodě, pivnici nebo zahrádce. Podniky bere z OpenStreetMap, mapy, kterou píšou dobrovolníci.</p>
 
       <h3 data-t="oPolohaNadpis">Co se děje s polohou</h3>
-      <p><span data-t="oPoloha1">V Česku a těsně za hranicí poloha telefon neopouští. Appka si stáhne kus mapy s hospodami, čtverec zhruba 20 na 15 km, a nejbližší hledá sama.</span><span id="datum-dat"></span></p>
-      <p data-t="oPoloha2">Dál v cizině se ptá veřejného mapového serveru a posílá mu bod zaokrouhlený zhruba na půl kilometru. Jako každý web přitom server vidí tvoji IP adresu. Appka nemá účty, reklamy ani měření návštěvnosti. V telefonu si pamatuje jen nastavení filtrů, jazyk a naposledy načtená okolí z ciziny.</p>
+      <p><span data-t="oPoloha1">V Česku a těsně za hranicí tvoje přesná poloha telefon neopouští. Appka si stáhne kus mapy s hospodami, jeden nebo několik čtverců zhruba 20 na 15 km, a nejbližší hledá sama. Stránku i mapu ti posílá GitHub Pages. Ten vidí tvoji IP adresu a to, které čtverce sis vyžádal.</span><span id="datum-dat"></span></p>
+      <p data-t="oPoloha2">Dál v cizině se ptá veřejných mapových serverů, které appka neprovozuje, a posílá jim bod zaokrouhlený zhruba na půl kilometru. Jako každý web přitom vidí tvoji IP adresu. Appka nemá účty, reklamy ani měření návštěvnosti. V telefonu si pamatuje jen nastavení filtrů, jazyk a naposledy načtená okolí z ciziny.</p>
 
       <h3 data-t="oNesediNadpis">Když něco nesedí</h3>
-      <p><span data-t="oNesedi">Druh podniku, jídlo a otevírací dobu zná appka jen tak dobře, jak je někdo do mapy zapsal. O svátcích může být otevírací doba jinak. Chybí tu tvoje hospoda? Doplň ji na</span> <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">openstreetmap.org</a>.</p>
+      <p><span data-t="oNesedi">Druh podniku, jídlo a otevírací dobu zná appka jen tak dobře, jak je někdo do mapy zapsal. Jestli se tam čepuje, mapa většinou neuvádí. O svátcích může být otevírací doba jinak. Chybí tu tvoje hospoda? Doplň ji na</span> <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">openstreetmap.org</a>.</p>
 
       <h3 data-t="oSipkaNadpis">Když šipka blbne</h3>
-      <p data-t="oSipka">V budově a u kovu se kompas telefonu plete. Pomáhá opsat telefonem ve vzduchu osmičku. Tlačítko Trasa otevře mapy v telefonu se souřadnicemi podniku.</p>
+      <p data-t="oSipka">V budově a u kovu se kompas telefonu plete. Pomáhá opsat telefonem ve vzduchu osmičku. Tlačítko Trasa otevře Mapy Google (na iPhonu Apple Mapy) se souřadnicemi podniku. Tvoji polohu si mapy zjistí samy.</p>
+
+      <p data-t="oDospeli">Pivo je pro dospělé. Kdo řídí, nepije.</p>
 
       <p class="zdroj"><span data-t="oZdroj1">Mapová data © přispěvatelé </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span data-t="oZdroj2">, licence ODbL.</span></p>
       <button class="tlacitko tmave velke" data-t="zavrit">Zavřít</button>

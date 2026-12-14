@@ -21,6 +21,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { DRUHY, podnikZOsm } from '../src/osm.js';
+import { OBLAST } from '../src/places.js';
 
 const koren = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SUROVA = join(koren, 'data-raw');
@@ -29,7 +30,7 @@ const DATA = join(koren, 'data');
 // Obdélník kolem Česka zarovnaný na síť dlaždic. Přesah přes hranici je
 // záměrný: u hranic musí být v datech i cizí hospody, jinak by šipka
 // ukazovala na vzdálenější českou.
-export const OBLAST = { jih: 48.4, sever: 51.4, zapad: 11.8, vychod: 19.2 };
+// Čísla jsou v src/places.js (OBLAST), appka je potřebuje taky.
 export const DLAZDICE = 0.2; // stupně, zhruba 22 × 14 km
 const KUSU_NA_DELKU = 6;
 const KUSU_NA_SIRKU = 3;

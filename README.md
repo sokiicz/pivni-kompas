@@ -21,8 +21,8 @@ http://localhost:5188/#demo=50.0875,14.4213,30
 
 Z [OpenStreetMap](https://www.openstreetmap.org/copyright) (© přispěvatelé OpenStreetMap, licence ODbL). Platí to i pro soubory v `data/`.
 
-- **Česko a pás za hranicí:** předpřipravené dlaždice v `data/`. Appka si stáhne jen čtverec kolem tebe a nejbližší podnik hledá v telefonu, poloha nikam neodchází.
-- **Zbytek světa:** živý dotaz na veřejné servery Overpass API se zaokrouhlenou polohou. Tyhle servery bývají přetížené, odpověď může trvat desítky vteřin.
+- **Česko a pás za hranicí:** předpřipravené dlaždice v `data/`. Appka si stáhne jen čtverce mapy kolem tebe (každý zhruba 22 × 14 km) a nejbližší podnik hledá v telefonu, takže přesná poloha telefon neopouští. Hostitel stránky (GitHub Pages) vidí IP adresu a to, které čtverce si telefon vyžádal. Když se dlaždice nenačtou, appka ohlásí chybu a na cizí server se neptá.
+- **Zbytek světa:** živý dotaz na veřejné servery Overpass API s polohou zaokrouhlenou zhruba na půl kilometru. Ty servery appka neprovozuje a vidí i IP adresu. Tyhle servery bývají přetížené, odpověď může trvat desítky vteřin.
 
 Obnova dlaždic (ručně, třeba jednou za měsíc):
 
@@ -34,9 +34,18 @@ node tools/obnov-data.mjs --castecne  # jen přestaví z už stažených kusů
 ## Co appka neumí
 
 - Čepované pivo OpenStreetMap spolehlivě neeviduje. Hospody a zahrádky jsou výchozí, bary a restaurace jsou za přepínačem.
-- Jídlo mapa uvádí jen zhruba u jedné hospody z pětadvaceti. Filtr „Chci se i najíst" proto vždy přibírá restaurace.
+- Jídlo mapa uvádí jen zhruba u 4 % hospod, barů a zahrádek. Filtr „Chci se i najíst" proto vždy přibírá restaurace.
 - Otevírací dobu čte jen v běžných tvarech. Svátky a sezonní výjimky nezná, takový podnik označí „otevírací dobu mapa nezná" nebo ukáže běžný den.
 - Kompas telefonu se v budově a u kovu plete o desítky stupňů.
+
+## Licence
+
+- **Kód:** [MIT](LICENSE).
+- **Data ve složce `data/`:** odvozená databáze z OpenStreetMap, © přispěvatelé OpenStreetMap, [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Podrobnosti jsou v [data/LICENSE.md](data/LICENSE.md). Licence MIT se na ně nevztahuje.
+
+## Chyby a nápady
+
+Chyba v appce patří do Issues tohoto repozitáře. Chybějící nebo špatně zapsanou hospodu oprav přímo na [openstreetmap.org](https://www.openstreetmap.org/), do appky se dostane s další obnovou dat.
 
 ## Nasazení
 

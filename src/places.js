@@ -1,7 +1,8 @@
 // Podniky z OpenStreetMap. Dva zdroje:
 //
 // 1. Dlaždice v data/ (Česko a pás za hranicí), které staví tools/obnov-data.mjs.
-//    Jsou rychlé a poloha kvůli nim neopouští telefon.
+//    Jsou rychlé a přesná poloha kvůli nim neopouští telefon. Hostitel stránky
+//    vidí jen to, které dlaždice si telefon vyžádal.
 // 2. Veřejné servery Overpass pro zbytek světa. Bývají přetížené (odpověď
 //    za 20 s nebo chyba 502), proto: víc serverů závodí, každý má časový
 //    limit, dostávají jen zaokrouhlenou polohu a výsledek se pamatuje
@@ -155,6 +156,14 @@ async function zeServeru({ lat, lon, polomer, restaurace }) {
 /* ---------- dlaždice ---------- */
 
 const METRU_NA_STUPEN = 111320;
+
+// Oblast, kterou dlaždice pokrývají. Stejná čísla jsou v data/index.json
+// (hlídá to test). Tady jsou napevno, aby appka poznala pokrytou oblast
+// i tehdy, když se index nenačte.
+export const OBLAST = { jih: 48.4, sever: 51.4, zapad: 11.8, vychod: 19.2 };
+
+const jeVOblasti = ({ lat, lon }) =>
+  lat >= OBLAST.jih && lat < OBLAST.sever && lon >= OBLAST.zapad && lon < OBLAST.vychod;
 let index = null;
 const dlazdice = new Map();
 
@@ -200,9 +209,7 @@ function zDlazdice([id, lat, lon, cislo, nazev, hodiny, pivo, jidlo]) {
   };
 }
 
-async function zDlazdic({ lat, lon }, polomer, restaurace) {
-  const data = await nactiIndex();
-  if (!data) return null;
+async function zDlazdic(data, { lat, lon }, polomer, restaurace) {
   const o = data.oblast;
   const dLat = polomer / METRU_NA_STUPEN;
   const dLon = polomer / (METRU_NA_STUPEN * Math.cos((lat * Math.PI) / 180));
@@ -233,7 +240,14 @@ export async function datumDat() {
  * Vrátí všechny podniky v okruhu kolem polohy (a obvykle i něco navíc).
  */
 export async function nactiPodniky({ poloha, polomer, restaurace }) {
-  const mistni = await zDlazdic(poloha, polomer, restaurace);
-  if (mistni) return mistni;
+  const data = await nactiIndex();
+  if (data) {
+    const mistni = await zDlazdic(data, poloha, polomer, restaurace);
+    if (mistni) return mistni;
+  } else if (jeVOblasti(poloha)) {
+    // Slib z textů appky: z pokryté oblasti poloha na cizí server nejde,
+    // ani když dlaždice zrovna nejdou načíst. Radši chyba a „Načíst znovu“.
+    throw new Error('Mapa hospod se nenačetla');
+  }
   return zeServeru({ ...stredSite(poloha), polomer: polomer + REZERVA_SITE, restaurace });
 }

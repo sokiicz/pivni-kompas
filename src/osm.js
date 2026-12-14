@@ -11,7 +11,7 @@ const JEN_PITI_A_SLADKE = new Set([
 
 /**
  * Dá se tu podle mapy najíst? U restaurací ano. U hospod a barů jen tehdy,
- * když to někdo do mapy zapsal, což je zhruba u jedné z pětadvaceti.
+ * když to někdo do mapy zapsal, což je zhruba u 4 % z nich.
  */
 export function jeTuJidlo(tagy) {
   if (tagy.food === 'no') return false;

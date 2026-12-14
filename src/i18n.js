@@ -26,7 +26,7 @@ const TEXTY = {
     otazka: 'Kde je nejbližší pivo?',
     uvod: 'Šipka ukáže směr a vzdálenost k nejbližší hospodě. Potřebuje k tomu polohu a kompas telefonu.',
     start: 'Ukázat směr',
-    startPozn: 'V Česku poloha telefon neopouští. Podrobnosti jsou nahoře v O appce.',
+    startPozn: 'V Česku přesná poloha telefon neopouští. Podrobnosti jsou nahoře v O appce.',
 
     blizsi: 'Bližší',
     dalsi: 'Další',
@@ -56,15 +56,16 @@ const TEXTY = {
       'Pivní kompas ukazuje směr k nejbližší hospodě, pivnici nebo zahrádce. Podniky bere z OpenStreetMap, mapy, kterou píšou dobrovolníci.',
     oPolohaNadpis: 'Co se děje s polohou',
     oPoloha1:
-      'V Česku a těsně za hranicí poloha telefon neopouští. Appka si stáhne kus mapy s hospodami, čtverec zhruba 20 na 15 km, a nejbližší hledá sama.',
+      'V Česku a těsně za hranicí tvoje přesná poloha telefon neopouští. Appka si stáhne kus mapy s hospodami, jeden nebo několik čtverců zhruba 20 na 15 km, a nejbližší hledá sama. Stránku i mapu ti posílá GitHub Pages. Ten vidí tvoji IP adresu a to, které čtverce sis vyžádal.',
     oPoloha2:
-      'Dál v cizině se ptá veřejného mapového serveru a posílá mu bod zaokrouhlený zhruba na půl kilometru. Jako každý web přitom server vidí tvoji IP adresu. Appka nemá účty, reklamy ani měření návštěvnosti. V telefonu si pamatuje jen nastavení filtrů, jazyk a naposledy načtená okolí z ciziny.',
+      'Dál v cizině se ptá veřejných mapových serverů, které appka neprovozuje, a posílá jim bod zaokrouhlený zhruba na půl kilometru. Jako každý web přitom vidí tvoji IP adresu. Appka nemá účty, reklamy ani měření návštěvnosti. V telefonu si pamatuje jen nastavení filtrů, jazyk a naposledy načtená okolí z ciziny.',
     oNesediNadpis: 'Když něco nesedí',
     oNesedi:
-      'Druh podniku, jídlo a otevírací dobu zná appka jen tak dobře, jak je někdo do mapy zapsal. O svátcích může být otevírací doba jinak. Chybí tu tvoje hospoda? Doplň ji na',
+      'Druh podniku, jídlo a otevírací dobu zná appka jen tak dobře, jak je někdo do mapy zapsal. Jestli se tam čepuje, mapa většinou neuvádí. O svátcích může být otevírací doba jinak. Chybí tu tvoje hospoda? Doplň ji na',
     oSipkaNadpis: 'Když šipka blbne',
     oSipka:
-      'V budově a u kovu se kompas telefonu plete. Pomáhá opsat telefonem ve vzduchu osmičku. Tlačítko Trasa otevře mapy v telefonu se souřadnicemi podniku.',
+      'V budově a u kovu se kompas telefonu plete. Pomáhá opsat telefonem ve vzduchu osmičku. Tlačítko Trasa otevře Mapy Google (na iPhonu Apple Mapy) se souřadnicemi podniku. Tvoji polohu si mapy zjistí samy.',
+    oDospeli: 'Pivo je pro dospělé. Kdo řídí, nepije.',
     oZdroj1: 'Mapová data © přispěvatelé ',
     oZdroj2: ', licence ODbL.',
     mapaJeZ: (datum) => ` Mapa je z ${datum}.`,
@@ -140,7 +141,7 @@ const TEXTY = {
     otazka: "Where's the nearest beer?",
     uvod: "The arrow shows the direction and distance to the nearest pub. It needs your phone's location and compass.",
     start: 'Show the way',
-    startPozn: 'In Czechia your location never leaves the phone. Details are under About, up top.',
+    startPozn: 'In Czechia your exact location never leaves the phone. Details are under About, up top.',
 
     blizsi: 'Closer',
     dalsi: 'Next',
@@ -170,15 +171,16 @@ const TEXTY = {
       'Beer Compass points the way to the nearest pub, beer hall or beer garden. Places come from OpenStreetMap, a map written by volunteers.',
     oPolohaNadpis: 'What happens to your location',
     oPoloha1:
-      'In Czechia and just across the border, your location never leaves your phone. The app downloads a piece of the pub map, a square of about 20 by 15 km, and finds the nearest place itself.',
+      'In Czechia and just across the border, your exact location never leaves your phone. The app downloads a piece of the pub map, one or a few squares of about 20 by 15 km, and finds the nearest place itself. The page and the map are served by GitHub Pages, which sees your IP address and which squares you asked for.',
     oPoloha2:
-      'Further abroad it asks a public map server and sends it a point rounded to about half a kilometre. Like any website, that server sees your IP address. The app has no accounts, ads or analytics. Your phone only remembers your filters, your language and the areas last loaded abroad.',
+      'Further abroad it asks public map servers, which the app does not run, and sends them a point rounded to about half a kilometre. Like any website, they see your IP address. The app has no accounts, ads or analytics. Your phone only remembers your filters, your language and the areas last loaded abroad.',
     oNesediNadpis: "When something's off",
     oNesedi:
-      "The app knows a place's type, food and opening hours only as well as someone wrote them into the map. Hours may differ on public holidays. Is your pub missing? Add it at",
+      "The app knows a place's type, food and opening hours only as well as someone wrote them into the map. Whether there is beer on tap, the map usually does not say. Hours may differ on public holidays. Is your pub missing? Add it at",
     oSipkaNadpis: 'When the arrow misbehaves',
     oSipka:
-      "Indoors and near metal, a phone compass drifts. Tracing a figure of eight in the air with your phone helps. The Route button opens your phone's maps with the place's coordinates.",
+      "Indoors and near metal, a phone compass drifts. Tracing a figure of eight in the air with your phone helps. The Route button opens Google Maps (Apple Maps on an iPhone) with the place's coordinates. The maps work out your own location themselves.",
+    oDospeli: "Beer is for adults. If you're driving, don't drink.",
     oZdroj1: 'Map data © ',
     oZdroj2: ' contributors, ODbL licence.',
     mapaJeZ: (datum) => ` Map data from ${datum}.`,

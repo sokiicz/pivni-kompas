@@ -14,6 +14,8 @@ import {
 } from '../src/geo.js';
 import { t, nastavJazyk, klice } from '../src/i18n.js';
 import { jeTuJidlo, podnikZOsm } from '../src/osm.js';
+import { nactiPodniky, OBLAST } from '../src/places.js';
+import { readFileSync } from 'node:fs';
 
 // 14. 12. 2026 je pondělí.
 const po = (h, m = 0) => new Date(2026, 11, 14, h, m);
@@ -139,4 +141,39 @@ test('jídlo podle značek z mapy', () => {
   assert.deepEqual(p, { id: 'w7', nazev: '', druh: 'pub', lat: 50, lon: 14, hodiny: '', pivo: 'Kozel, Pilsner Urquell', jidlo: false });
   assert.equal(podnikZOsm({ type: 'node', id: 1, lat: 50, lon: 14, tags: { amenity: 'cafe' } }), null);
   assert.equal(podnikZOsm({ type: 'node', id: 1, lat: 50, lon: 14, tags: { amenity: 'pub', access: 'private' } }), null);
+});
+
+test('pokrytá oblast v kódu sedí s indexem dlaždic', () => {
+  const index = JSON.parse(readFileSync(new URL('../data/index.json', import.meta.url), 'utf8'));
+  assert.deepEqual(index.oblast, OBLAST);
+});
+
+test('bez indexu dlaždic nejde poloha z pokryté oblasti na cizí server', async () => {
+  const volani = [];
+  const puvodni = globalThis.fetch;
+  // Dlaždice jsou nedostupné, veřejný mapový server by odpověděl.
+  globalThis.fetch = async (adresa) => {
+    volani.push(String(adresa));
+    if (String(adresa).startsWith('data/')) return { ok: false, status: 404 };
+    return { ok: true, json: async () => ({ elements: [] }) };
+  };
+  try {
+    const praha = { lat: 50.0875, lon: 14.4213 };
+    await assert.rejects(nactiPodniky({ poloha: praha, polomer: 3000, restaurace: false }));
+    assert.deepEqual(volani, ['data/index.json']);
+
+    // Totéž u kraje oblasti, kde by se hledaný kruh do dlaždic nevešel.
+    volani.length = 0;
+    const uKraje = { lat: 48.41, lon: 16.0 };
+    await assert.rejects(nactiPodniky({ poloha: uKraje, polomer: 10000, restaurace: true }));
+    assert.deepEqual(volani, ['data/index.json']);
+
+    // Mimo oblast se appka veřejného serveru ptá dál, a jen zaokrouhleným bodem.
+    volani.length = 0;
+    const viden = { lat: 48.2082, lon: 16.3738 };
+    assert.deepEqual(await nactiPodniky({ poloha: viden, polomer: 3000, restaurace: false }), []);
+    assert.deepEqual(volani.slice(0, 2), ['data/index.json', 'https://overpass-api.de/api/interpreter']);
+  } finally {
+    globalThis.fetch = puvodni;
+  }
 });
