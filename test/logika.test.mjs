@@ -16,6 +16,7 @@ import { t, nastavJazyk, klice } from '../src/i18n.js';
 import { jeTuJidlo, podnikZOsm } from '../src/osm.js';
 import { nactiPodniky, OBLAST } from '../src/places.js';
 import { readFileSync } from 'node:fs';
+import { kurzZNatoceni } from '../src/compass.js';
 
 // 14. 12. 2026 je pondělí.
 const po = (h, m = 0) => new Date(2026, 11, 14, h, m);
@@ -176,4 +177,25 @@ test('bez indexu dlaždic nejde poloha z pokryté oblasti na cizí server', asyn
   } finally {
     globalThis.fetch = puvodni;
   }
+});
+
+test('kurz z čidel: ležící telefon ukazuje stejně při náklonu k sobě i od sebe', () => {
+  const blizko = (a, b) => Math.abs(((a - b + 540) % 360) - 180) < 0.5;
+  // Alfa roste proti směru hodinových ručiček: alfa 90 znamená horní hranou na západ.
+  for (const beta of [-40, -5, 0, 5, 30, 55]) {
+    assert.ok(blizko(kurzZNatoceni(90, beta, 0), 270), `beta ${beta}`);
+    assert.ok(blizko(kurzZNatoceni(0, beta, 0), 0), `sever, beta ${beta}`);
+    assert.ok(blizko(kurzZNatoceni(315, beta, 0), 45), `severovýchod, beta ${beta}`);
+  }
+  // Náklon do strany směr horní hrany nemění.
+  assert.ok(blizko(kurzZNatoceni(200, 0, 35), 160));
+  assert.ok(blizko(kurzZNatoceni(200, 0, -35), 160));
+  // Telefon stojí svisle: platí, kam míří jeho záda.
+  assert.ok(blizko(kurzZNatoceni(0, 90, 0), 0));
+  assert.ok(blizko(kurzZNatoceni(90, 85, 0), 270));
+  // Na přechodu mezi ležícím a stojícím telefonem kurz neskáče.
+  assert.ok(blizko(kurzZNatoceni(120, 59, 0), kurzZNatoceni(120, 61, 0)));
+  // Obraz otočený na šířku: nahoře je bok telefonu.
+  assert.ok(blizko(kurzZNatoceni(0, 0, 0, 90), 90));
+  assert.ok(blizko(kurzZNatoceni(0, 0, 0, 270), 270));
 });

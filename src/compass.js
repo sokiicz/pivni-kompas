@@ -2,23 +2,45 @@
 // (0 je sever, po směru hodinových ručiček).
 
 const RAD = Math.PI / 180;
+const SVISLE = 0.5; // průmět horní hrany kratší než tohle: telefon stojí (náklon přes 60°)
 
-// Vzorec ze specifikace DeviceOrientation, počítá i s nakloněným telefonem.
-function kurzZNatoceni(alfa, beta, gama) {
-  const x = (beta || 0) * RAD;
-  const y = (gama || 0) * RAD;
-  const z = (alfa || 0) * RAD;
-  const cY = Math.cos(y);
-  const cZ = Math.cos(z);
-  const sX = Math.sin(x);
-  const sY = Math.sin(y);
-  const sZ = Math.sin(z);
-  const vx = -cZ * sY - sZ * sX * cY;
-  const vy = -sZ * sY + cZ * sX * cY;
-  let kurz = Math.atan(vx / vy);
-  if (vy < 0) kurz += Math.PI;
-  else if (vx < 0) kurz += 2 * Math.PI;
-  return kurz / RAD;
+// Kurz z natočení telefonu (úhly alfa, beta, gama ze specifikace
+// DeviceOrientation, otočení obrazu ve stupních).
+//
+// Běžně se bere směr horní hrany obrazu promítnutý do vodorovné roviny.
+// Tak funguje telefon položený na dlani, ať je nakloněný k tobě nebo od tebe.
+// Vzorec „compassHeading“ ze specifikace na to nestačí: počítá, kam míří
+// záda telefonu, a u ležícího telefonu se při malém náklonu od sebe otočí
+// o 180 stupňů. Záda telefonu se berou jen tehdy, když telefon stojí skoro
+// svisle a horní hrana míří vzhůru.
+export function kurzZNatoceni(alfa, beta, gama, otoceni = 0) {
+  const a = (alfa || 0) * RAD;
+  const b = (beta || 0) * RAD;
+  const g = (gama || 0) * RAD;
+  const o = (otoceni || 0) * RAD;
+  const cA = Math.cos(a);
+  const sA = Math.sin(a);
+  const cB = Math.cos(b);
+  const sB = Math.sin(b);
+  const cG = Math.cos(g);
+  const sG = Math.sin(g);
+
+  // Osy telefonu v souřadnicích východ a sever (sloupce rotační matice).
+  const pravaV = cA * cG - sA * sB * sG;
+  const pravaS = sA * cG + cA * sB * sG;
+  const horniV = -sA * cB;
+  const horniS = cA * cB;
+
+  // Horní hrana obrazu: při otočení na šířku je to bok telefonu.
+  let vychod = Math.sin(o) * pravaV + Math.cos(o) * horniV;
+  let sever = Math.sin(o) * pravaS + Math.cos(o) * horniS;
+
+  if (Math.hypot(vychod, sever) < SVISLE) {
+    vychod = -(sA * sB * cG + cA * sG);
+    sever = -(sA * sG - cA * sB * cG);
+  }
+  if (Math.hypot(vychod, sever) < 1e-6) return null;
+  return (Math.atan2(vychod, sever) / RAD + 360) % 360;
 }
 
 function otoceniDispleje() {
@@ -46,12 +68,12 @@ export async function zapniKompas(naKurz) {
   const zpracuj = (e) => {
     let kurz = null;
     if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
-      kurz = e.webkitCompassHeading; // iPhone
+      kurz = e.webkitCompassHeading + otoceniDispleje(); // iPhone, náklon řeší sám
     } else if (e.absolute && e.alpha !== null && e.alpha !== undefined) {
-      kurz = kurzZNatoceni(e.alpha, e.beta, e.gamma); // Android
+      kurz = kurzZNatoceni(e.alpha, e.beta, e.gamma, otoceniDispleje()); // Android
     }
     if (kurz === null || Number.isNaN(kurz)) return;
-    naKurz((kurz + otoceniDispleje() + 360) % 360);
+    naKurz(((kurz % 360) + 360) % 360);
   };
 
   const udalost = 'ondeviceorientationabsolute' in window
