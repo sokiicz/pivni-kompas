@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pivní kompas: šipka k nejbližší hospodě</title>
+  <meta name="description" content="Kompas do mobilu, který místo severu ukazuje k nejbližší hospodě. Vzdálenost, otevírací doba a filtry. Zdarma a bez registrace.">
+  <link rel="canonical" href="https://sokiicz.github.io/pivni-kompas/">
+  <meta name="theme-color" content="#0E3A2D">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:title" content="Pivní kompas: šipka k nejbližší hospodě">
+  <meta property="og:description" content="Kompas do mobilu, který místo severu ukazuje k nejbližší hospodě. Zdarma a bez registrace.">
+  <meta property="og:url" content="https://sokiicz.github.io/pivni-kompas/">
+  <meta property="og:image" content="https://sokiicz.github.io/pivni-kompas/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pivní kompas: šipka k nejbližší hospodě">
+  <meta name="twitter:description" content="Kompas do mobilu, který místo severu ukazuje k nejbližší hospodě.">
+  <meta name="twitter:image" content="https://sokiicz.github.io/pivni-kompas/og.png">
+
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hlavicka">
+    <h1 class="znacka" data-t="znacka">Pivní kompas</h1>
+    <div class="hlavicka-odkazy">
+      <button type="button" class="odkaz jazyk" id="btn-jazyk" lang="en">
+        <svg class="vlajka" data-vlajka="en" viewBox="0 0 60 40" aria-hidden="true">
+          <rect width="60" height="40" fill="#012169"/>
+          <path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/>
+          <path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/>
+          <path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/>
+          <path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/>
+        </svg>
+        <svg class="vlajka" data-vlajka="cs" viewBox="0 0 60 40" aria-hidden="true" hidden>
+          <rect width="60" height="20" fill="#fff"/>
+          <rect y="20" width="60" height="20" fill="#d7141a"/>
+          <path d="M0 0L30 20L0 40Z" fill="#11457e"/>
+        </svg>
+        <span id="jazyk-text">English</span>
+      </button>
+      <button type="button" class="odkaz" id="btn-o-appce" data-t="oAppce">O appce</button>
+    </div>
+  </header>
+
+  <main class="plocha">
+    <div class="cifernik" id="cifernik">
+      <svg viewBox="0 0 300 300" role="img" aria-labelledby="cifernik-popis">
+        <title id="cifernik-popis" data-t="cifernikPopis">Kompas se šipkou k hospodě</title>
+        <defs>
+          <clipPath id="tvar-sipky">
+            <polygon points="150,56 174,168 150,152 126,168"/>
+          </clipPath>
+        </defs>
+
+        <circle class="tacek" cx="150" cy="150" r="146"/>
+
+        <g id="ruzice">
+          <circle class="kolecko-od-pulitru" cx="176" cy="186" r="44"/>
+          <circle class="tisk-kruh" cx="150" cy="150" r="141"/>
+          <circle class="carky-male" cx="150" cy="150" r="104"/>
+          <circle class="carky-velke" cx="150" cy="150" r="102"/>
+          <text class="strana sever" x="150" y="35" data-t="strS">S</text>
+          <text class="strana" x="274" y="159" data-t="strV">V</text>
+          <text class="strana" x="150" y="283" data-t="strJ">J</text>
+          <text class="strana" x="26" y="159" data-t="strZ">Z</text>
+        </g>
+
+        <g id="sipka">
+          <g clip-path="url(#tvar-sipky)">
+            <rect class="lezak" x="110" y="46" width="80" height="130"/>
+            <path class="pena" d="M110 46H190V98q-5 9-10 0q-5-9-10 0q-5 9-10 0q-5-9-10 0q-5 9-10 0q-5-9-10 0q-5 9-10 0q-5-9-10 0Z"/>
+          </g>
+          <polygon class="obrys" points="150,56 174,168 150,152 126,168"/>
+        </g>
+      </svg>
+    </div>
+
+    <section class="panel" id="panel-start">
+      <h2 class="otazka" data-t="otazka">Kde je nejbližší pivo?</h2>
+      <p class="uvod" data-t="uvod">Šipka ukáže směr a vzdálenost k nejbližší hospodě. Potřebuje k tomu polohu a kompas telefonu.</p>
+      <button type="button" class="tlacitko hlavni velke" id="btn-start" data-t="start">Ukázat směr</button>
+      <p class="drobne" data-t="startPozn">V Česku poloha telefon neopouští. Podrobnosti jsou nahoře v O appce.</p>
+      <noscript><p class="drobne">Kompas potřebuje zapnutý JavaScript. The compass needs JavaScript.</p></noscript>
+    </section>
+
+    <section class="panel" id="panel-stav" hidden>
+      <p class="stav" id="stav-text" role="status"></p>
+      <div class="akce" id="stav-akce"></div>
+    </section>
+
+    <section class="panel" id="panel-cil" hidden>
+      <h2 class="nazev" id="nazev" aria-live="polite"></h2>
+      <p class="vzdalenost" id="vzdalenost"></p>
+      <p class="smer" id="smer"></p>
+      <p class="popis" id="popis"></p>
+      <p class="podrobnosti" id="podrobnosti" hidden></p>
+      <p class="drobne" id="poznamka" hidden></p>
+
+      <div class="prepinac">
+        <button type="button" class="tlacitko" id="btn-predchozi" data-t="blizsi">Bližší</button>
+        <span class="poradi" id="poradi"></span>
+        <button type="button" class="tlacitko hlavni" id="btn-dalsi" data-t="dalsi">Další</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="lista" id="lista" aria-label="Nástroje" data-t-aria="nastroje" hidden>
+    <button type="button" class="tlacitko" id="btn-seznam" data-t="seznam">Seznam</button>
+    <button type="button" class="tlacitko" id="btn-filtry" data-t="filtry">Filtry</button>
+    <a class="tlacitko" id="btn-trasa" target="_blank" rel="noopener" data-t="trasa">Trasa</a>
+  </nav>
+
+  <dialog class="listek" id="dlg-filtry" aria-labelledby="filtry-nadpis">
+    <form method="dialog" id="form-filtry">
+      <h2 id="filtry-nadpis" data-t="filtry">Filtry</h2>
+
+      <fieldset>
+        <legend data-t="kamChciJit">Kam chci jít</legend>
+        <label class="volba"><input type="checkbox" name="pub"><span data-t="druhyPub">Hospody a pivnice</span></label>
+        <label class="volba"><input type="checkbox" name="biergarten"><span data-t="druhyBiergarten">Pivní zahrádky</span></label>
+        <label class="volba"><input type="checkbox" name="bar"><span><span data-t="druhyBar">Bary</span> <small data-t="nejiste">čepované pivo není jisté</small></span></label>
+        <label class="volba"><input type="checkbox" name="restaurant"><span><span data-t="druhyRestaurant">Restaurace</span> <small data-t="nejiste">čepované pivo není jisté</small></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-t="jidloNadpis">Jídlo</legend>
+        <label class="volba"><input type="checkbox" name="jidlo"><span><span data-t="jenSJidlem">Chci se i najíst</span> <small data-t="jenSJidlemPozn">restaurace a hospody, u kterých mapa jídlo uvádí</small></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-t="oteviraciDoba">Otevírací doba</legend>
+        <label class="volba"><input type="checkbox" name="hideClosed"><span data-t="skrytZavrene">Skrýt zavřené</span></label>
+        <label class="volba"><input type="checkbox" name="hideUnknown"><span data-t="skrytNezname">Skrýt podniky, u kterých mapa otevírací dobu nezná</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-t="jakDaleko">Jak daleko hledat</legend>
+        <div class="trojice">
+          <label class="volba kratka"><input type="radio" name="dosah" value="1000"><span>1 km</span></label>
+          <label class="volba kratka"><input type="radio" name="dosah" value="3000"><span>3 km</span></label>
+          <label class="volba kratka"><input type="radio" name="dosah" value="10000"><span>10 km</span></label>
+        </div>
+      </fieldset>
+
+      <button class="tlacitko tmave velke" data-t="hotovo">Hotovo</button>
+    </form>
+  </dialog>
+
+  <dialog class="listek" id="dlg-seznam" aria-labelledby="seznam-nadpis">
+    <form method="dialog">
+      <h2 id="seznam-nadpis" data-t="seznamNadpis">Podniky od nejbližšího</h2>
+      <ol class="seznam" id="seznam"></ol>
+      <button class="tlacitko tmave velke" data-t="zavrit">Zavřít</button>
+    </form>
+  </dialog>
+
+  <dialog class="listek" id="dlg-o-appce" aria-labelledby="o-appce-nadpis">
+    <form method="dialog">
+      <h2 id="o-appce-nadpis" data-t="oAppce">O appce</h2>
+      <p data-t="oUvod">Pivní kompas ukazuje směr k nejbližší hospodě, pivnici nebo zahrádce. Podniky bere z OpenStreetMap, mapy, kterou píšou dobrovolníci.</p>
+
+      <h3 data-t="oPolohaNadpis">Co se děje s polohou</h3>
+      <p><span data-t="oPoloha1">V Česku a těsně za hranicí poloha telefon neopouští. Appka si stáhne kus mapy s hospodami, čtverec zhruba 20 na 15 km, a nejbližší hledá sama.</span><span id="datum-dat"></span></p>
+      <p data-t="oPoloha2">Dál v cizině se ptá veřejného mapového serveru a posílá mu bod zaokrouhlený zhruba na půl kilometru. Jako každý web přitom server vidí tvoji IP adresu. Appka nemá účty, reklamy ani měření návštěvnosti. V telefonu si pamatuje jen nastavení filtrů, jazyk a naposledy načtená okolí z ciziny.</p>
+
+      <h3 data-t="oNesediNadpis">Když něco nesedí</h3>
+      <p><span data-t="oNesedi">Druh podniku, jídlo a otevírací dobu zná appka jen tak dobře, jak je někdo do mapy zapsal. O svátcích může být otevírací doba jinak. Chybí tu tvoje hospoda? Doplň ji na</span> <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">openstreetmap.org</a>.</p>
+
+      <h3 data-t="oSipkaNadpis">Když šipka blbne</h3>
+      <p data-t="oSipka">V budově a u kovu se kompas telefonu plete. Pomáhá opsat telefonem ve vzduchu osmičku. Tlačítko Trasa otevře mapy v telefonu se souřadnicemi podniku.</p>
+
+      <p class="zdroj"><span data-t="oZdroj1">Mapová data © přispěvatelé </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span data-t="oZdroj2">, licence ODbL.</span></p>
+      <button class="tlacitko tmave velke" data-t="zavrit">Zavřít</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

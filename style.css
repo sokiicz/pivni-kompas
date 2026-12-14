@@ -1,0 +1,557 @@
+/* Pivní kompas. Láhvově zelená výčepní stěna, na ní papírový tácek.
+   Písma jsou systémová (úzký řez jako na smaltované ceduli), nic se nestahuje. */
+
+:root {
+  --lahev: #0e3a2d;
+  --lahev-tmava: #082820;
+  --lahev-svetla: #1b5341;
+  --tacek: #f2ecd8;
+  --tacek-okraj: #d6cdb0;
+  --lezak: #f0a81c;
+  --pena: #fffbef;
+  --tlumena: #b7cfc3;
+  --cedule: #c93a25;
+  --inkoust: #10261e;
+
+  --pismo-cedule: "DIN Condensed", "DIN Alternate", Bahnschrift, "Roboto Condensed",
+    "sans-serif-condensed", "Arial Narrow", sans-serif;
+  --pismo-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--lahev);
+  color: var(--pena);
+  font: 1rem/1.45 var(--pismo-text);
+  padding:
+    env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overscroll-behavior-y: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pena);
+  outline-offset: 3px;
+}
+
+/* Hlavička */
+
+.hlavicka {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem 0;
+}
+
+.hlavicka-odkazy {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.jazyk {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.vlajka {
+  flex: none;
+  width: 1.375rem;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(255 251 239 / 0.35);
+}
+
+.znacka {
+  font: 700 1.375rem/1 var(--pismo-cedule);
+  font-stretch: 75%;
+  letter-spacing: 0.02em;
+}
+
+.odkaz {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--tlumena);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* Plocha s táckem */
+
+.plocha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 2.5dvh, 1.5rem);
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem 1rem;
+  text-align: center;
+}
+
+.cifernik {
+  width: min(82vw, 44dvh, 21rem);
+  aspect-ratio: 1;
+  flex: none;
+}
+
+.cifernik svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 0 var(--lahev-tmava));
+}
+
+.tacek {
+  fill: var(--tacek);
+  stroke: var(--tacek-okraj);
+  stroke-width: 2;
+  transition: stroke 0.2s, stroke-width 0.2s;
+}
+
+.cifernik.rovne .tacek {
+  stroke: var(--lezak);
+  stroke-width: 7;
+}
+
+.tisk-kruh {
+  fill: none;
+  stroke: var(--lahev);
+  stroke-width: 1.5;
+}
+
+.kolecko-od-pulitru {
+  fill: none;
+  stroke: #b9861c;
+  stroke-opacity: 0.2;
+  stroke-width: 6;
+}
+
+.carky-male {
+  fill: none;
+  stroke: var(--lahev);
+  stroke-width: 8;
+  stroke-dasharray: 2.4 24.827;
+  stroke-dashoffset: 1.2;
+}
+
+.carky-velke {
+  fill: none;
+  stroke: var(--lahev);
+  stroke-width: 12;
+  stroke-dasharray: 3.6 76.51;
+  stroke-dashoffset: 1.8;
+}
+
+.strana {
+  fill: var(--lahev);
+  font: 700 25px/1 var(--pismo-cedule);
+  font-stretch: 75%;
+  text-anchor: middle;
+}
+
+.strana.sever {
+  fill: var(--cedule);
+}
+
+.lezak {
+  fill: var(--lezak);
+}
+
+.pena {
+  fill: var(--pena);
+}
+
+.obrys {
+  fill: none;
+  stroke: var(--lahev-tmava);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+/* Panely pod táckem */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.otazka,
+.nazev {
+  font: 700 1.875rem/1.1 var(--pismo-cedule);
+  font-stretch: 75%;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+.uvod {
+  max-width: 34ch;
+  color: var(--tlumena);
+  text-wrap: pretty;
+}
+
+.drobne {
+  max-width: 38ch;
+  color: var(--tlumena);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+
+.stav {
+  max-width: 32ch;
+  font-size: 1.125rem;
+  text-wrap: pretty;
+}
+
+.akce {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.akce:empty {
+  display: none;
+}
+
+.nazev {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.vzdalenost {
+  color: var(--lezak);
+  font: 700 clamp(3.25rem, 17vw, 4.5rem) / 0.95 var(--pismo-cedule);
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+}
+
+.smer {
+  font: 700 1.25rem/1.2 var(--pismo-cedule);
+  font-stretch: 75%;
+  letter-spacing: 0.02em;
+}
+
+.popis,
+.podrobnosti {
+  color: var(--tlumena);
+}
+
+.podrobnosti {
+  max-width: 100%;
+  font-size: 0.9375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prepinac {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+.poradi {
+  min-width: 8ch;
+  color: var(--tlumena);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+/* Tlačítka */
+
+.tlacitko {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.125rem;
+  border: 1.5px solid rgb(255 251 239 / 0.22);
+  border-radius: 12px;
+  background: var(--lahev-svetla);
+  color: var(--pena);
+  font: 700 1.125rem/1 var(--pismo-cedule);
+  font-stretch: 75%;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.tlacitko:active {
+  transform: translateY(1px);
+}
+
+.tlacitko.hlavni {
+  border-color: transparent;
+  background: var(--lezak);
+  color: #1c1503;
+}
+
+.tlacitko.tmave {
+  border-color: transparent;
+  background: var(--lahev);
+  color: var(--pena);
+}
+
+.tlacitko.velke {
+  min-height: 56px;
+  padding: 0 2rem;
+  font-size: 1.375rem;
+}
+
+.tlacitko:disabled,
+.tlacitko[aria-disabled="true"] {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+#btn-start {
+  margin: 0.5rem 0;
+}
+
+/* Spodní lišta */
+
+.lista {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem 1rem;
+  border-top: 1.5px solid rgb(255 251 239 / 0.12);
+}
+
+/* Lístky: filtry, seznam, o appce */
+
+.listek {
+  width: 100%;
+  max-width: 30rem;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--tacek);
+  color: var(--inkoust);
+  color-scheme: light;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.listek::backdrop {
+  background: rgb(4 20 15 / 0.68);
+}
+
+.listek form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+.listek :focus-visible {
+  outline-color: var(--lahev);
+}
+
+.listek h2 {
+  font: 700 1.75rem/1.1 var(--pismo-cedule);
+  font-stretch: 75%;
+}
+
+.listek h3 {
+  margin-bottom: 0.25rem;
+  font: 700 1.1875rem/1.2 var(--pismo-cedule);
+  font-stretch: 75%;
+  letter-spacing: 0.01em;
+}
+
+.listek p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+.listek h3 + p {
+  margin-top: -1rem;
+}
+
+.listek a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.zdroj {
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+.listek fieldset {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  min-width: 0;
+}
+
+.listek legend {
+  margin-bottom: 0.25rem;
+  font: 700 1.1875rem/1.2 var(--pismo-cedule);
+  font-stretch: 75%;
+  letter-spacing: 0.01em;
+}
+
+.volba {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 48px;
+  padding: 0.375rem 0;
+  border-bottom: 1px solid rgb(16 38 30 / 0.14);
+  cursor: pointer;
+}
+
+.volba input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--lahev);
+}
+
+.volba:has(input:disabled) {
+  cursor: default;
+}
+
+.volba small {
+  display: block;
+  font-size: 0.8125rem;
+  opacity: 0.72;
+}
+
+.trojice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.volba.kratka {
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1.5px solid rgb(16 38 30 / 0.3);
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.volba.kratka:has(input:checked) {
+  border-color: var(--lahev);
+  background: rgb(14 58 45 / 0.1);
+  font-weight: 700;
+}
+
+/* Seznam podniků */
+
+.seznam {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.seznam button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1rem;
+  align-items: baseline;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.625rem 0.5rem;
+  border: 0;
+  border-bottom: 1px solid rgb(16 38 30 / 0.14);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.seznam button[aria-current="true"] {
+  background: rgb(240 168 28 / 0.3);
+}
+
+.s-nazev {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.s-m {
+  font: 700 1.1875rem/1 var(--pismo-cedule);
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.s-popis {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tacek {
+    transition: none;
+  }
+
+  .tlacitko:active {
+    transform: none;
+  }
+}

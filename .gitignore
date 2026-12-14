@@ -20,3 +20,5 @@ PROJEKT.md
 .venv/
 __pycache__/
 *.pyc
+# Surová stažená data z OpenStreetMap, dají se kdykoli stáhnout znovu
+data-raw/

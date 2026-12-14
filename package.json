@@ -1,0 +1,9 @@
+{
+  "name": "pivni-kompas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev-server.mjs",
+    "test": "node --test"
+  }
+}
